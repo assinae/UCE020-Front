@@ -1,4 +1,5 @@
 import AccessTimeRoundedIcon from '@mui/icons-material/AccessTimeRounded';
+import CheckCircleOutlineRoundedIcon from '@mui/icons-material/CheckCircleOutlineRounded';
 import CheckRoundedIcon from '@mui/icons-material/CheckRounded';
 import DeleteOutlineRoundedIcon from '@mui/icons-material/DeleteOutlineRounded';
 import QrCode2RoundedIcon from '@mui/icons-material/QrCode2Rounded';
@@ -17,7 +18,10 @@ interface ParticipantTableRowProps {
   gridColumns: GridColumns;
   showActions: boolean;
   canMutate: boolean;
+  /** Liberar presença na mão é exclusivo do organizador. */
+  canConfirmManually: boolean;
   onValidate: () => void;
+  onConfirm: (participantId: string) => void;
   onRemove: (participantId: string) => void;
 }
 
@@ -26,7 +30,9 @@ export function ParticipantTableRow({
   gridColumns,
   showActions,
   canMutate,
+  canConfirmManually,
   onValidate,
+  onConfirm,
   onRemove,
 }: ParticipantTableRowProps) {
   const confirmed = participant.presenceStatus === 'confirmed';
@@ -65,6 +71,16 @@ export function ParticipantTableRow({
               disabled: !canMutate || confirmed,
               onClick: onValidate,
             },
+            ...(canConfirmManually
+              ? [
+                  {
+                    label: 'Confirmar presença',
+                    icon: <CheckCircleOutlineRoundedIcon />,
+                    disabled: !canMutate || confirmed,
+                    onClick: () => onConfirm(participant.id),
+                  },
+                ]
+              : []),
             {
               label: 'Remover presença',
               icon: <DeleteOutlineRoundedIcon />,

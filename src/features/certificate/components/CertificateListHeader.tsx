@@ -18,13 +18,13 @@ export function CertificateListHeader({
   onToggleSort,
 }: CertificateListHeaderProps) {
   return (
-    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', px: 0.5 }}>
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-        <Box sx={{ width: 34, height: 34, borderRadius: '11px', bgcolor: colorTokens.surface.mint, display: 'grid', placeItems: 'center' }}>
+    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, px: 0.5 }}>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0, flex: 1 }}>
+        <Box sx={{ width: 34, height: 34, borderRadius: '11px', bgcolor: colorTokens.surface.mint, display: 'grid', placeItems: 'center', flexShrink: 0 }}>
           <ArticleOutlinedIcon sx={{ fontSize: 18, color: colorTokens.brand.secondary }} />
         </Box>
-        <Box>
-          <Typography sx={{ fontSize: 14, fontWeight: 800, lineHeight: 1.2, color: colorTokens.text.heading }}>
+        <Box sx={{ minWidth: 0 }}>
+          <Typography noWrap sx={{ fontSize: 14, fontWeight: 800, lineHeight: 1.2, color: colorTokens.text.heading }}>
             {groupLabel}
           </Typography>
           <Typography sx={{ mt: 0.2, fontSize: 11, color: colorTokens.text.muted, lineHeight: 1.2 }}>
@@ -41,6 +41,7 @@ export function CertificateListHeader({
             display: 'flex',
             alignItems: 'center',
             gap: 0.5,
+            flexShrink: 0,
             cursor: 'pointer',
             px: 1.25,
             py: 0.75,
@@ -51,7 +52,7 @@ export function CertificateListHeader({
             userSelect: 'none',
           }}
         >
-          <Typography sx={{ fontSize: 12, fontWeight: 700, color: colorTokens.text.muted }}>
+          <Typography noWrap sx={{ fontSize: 12, fontWeight: 700, color: colorTokens.text.muted }}>
             {sortOrder === 'asc' ? 'Nome A–Z' : 'Nome Z–A'}
           </Typography>
           <SwapVertIcon sx={{ fontSize: 18, color: colorTokens.brand.secondary }} />

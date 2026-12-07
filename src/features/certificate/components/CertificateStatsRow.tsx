@@ -67,7 +67,9 @@ export function CertificateStatsRow({ stats, total, activeTab, onSelect }: Certi
           gridColumn: { xs: '1', md: '1' },
           gridRow: { xs: '2', md: '1' },
           display: 'grid',
-          gridTemplateColumns: { xs: 'repeat(3, minmax(0, 1fr))', md: 'repeat(3, minmax(0, 1fr))' },
+          // No celular 3 colunas deixavam ~95px por cartão, sem espaço para o
+          // rótulo e o número na mesma linha.
+          gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', sm: 'repeat(3, minmax(0, 1fr))' },
           gridTemplateRows: { md: 'repeat(2, 48px)' },
           gap: { xs: 0.85, sm: 1 },
         }}

@@ -25,7 +25,7 @@ export function CertificateStatCard({
         position: 'relative',
         width: '100%',
         minWidth: 0,
-        height: isTotal ? { xs: 56, md: '100%' } : { xs: 44, sm: 48 },
+        height: isTotal ? { xs: 56, md: '100%' } : { xs: 46, sm: 48 },
         alignSelf: 'stretch',
         overflow: 'hidden',
         gridColumn: isTotal ? { xs: '1', md: '2' } : 'auto',
@@ -33,9 +33,9 @@ export function CertificateStatCard({
         flexDirection: isTotal ? 'column' : 'row',
         alignItems: 'center',
         justifyContent: isTotal ? 'center' : 'space-between',
-        gap: 1,
+        gap: { xs: 0.5, sm: 1 },
         py: 1.1,
-        px: { xs: 1.5, sm: 2 },
+        px: { xs: 1.1, sm: 2 },
         borderRadius: '16px',
         bgcolor: colorTokens.neutral.white,
         border: `1px solid ${alpha(colorTokens.navigation.default, selected ? 0.16 : 0.08)}`,
@@ -66,7 +66,7 @@ export function CertificateStatCard({
         '@media (prefers-reduced-motion: reduce)': { transition: 'none', '&:hover': { transform: 'none' } },
       }}
     >
-      <Box sx={{ minWidth: 0, display: 'flex', flexDirection: isTotal ? 'column' : 'row', alignItems: 'center', gap: isTotal ? 0.5 : 0, textAlign: 'center' }}>
+      <Box sx={{ minWidth: 0, flex: isTotal ? '0 1 auto' : 1, display: 'flex', flexDirection: isTotal ? 'column' : 'row', alignItems: 'center', gap: isTotal ? 0.5 : 0, textAlign: 'center' }}>
         <Typography
           sx={{
             fontSize: isTotal ? { xs: 13, sm: 14 } : { xs: 11, sm: 12 },
@@ -74,6 +74,10 @@ export function CertificateStatCard({
             textAlign: isTotal ? 'center' : 'left',
             fontWeight: 700,
             lineHeight: 1.2,
+            minWidth: 0,
+            // Sem `nowrap` o `textOverflow` não vale de nada: rótulos como
+            // "Organizadores" quebravam em duas linhas e vazavam do cartão.
+            whiteSpace: 'nowrap',
             overflow: 'hidden',
             textOverflow: 'ellipsis',
           }}
@@ -84,7 +88,7 @@ export function CertificateStatCard({
       <Typography
         sx={{
           flexShrink: 0,
-          minWidth: 28,
+          minWidth: { xs: 18, sm: 28 },
           textAlign: isTotal ? 'center' : 'right',
           fontSize: isTotal ? { xs: 18, sm: 20 } : { xs: 15, sm: 16 },
           fontWeight: 800,

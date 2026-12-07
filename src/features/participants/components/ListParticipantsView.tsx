@@ -14,6 +14,7 @@ import { requirePresenceContext } from '@/features/participants/presence/utils/r
 import { buildValidatePresencePath } from '@/features/participants/presence/utils/routes';
 import { PresenceContextMissing } from '@/features/participants/presence/components/PresenceContextMissing';
 import { RemovePresenceModal } from '@/features/participants/presence/components/RemovePresenceModal';
+import { ConfirmPresenceModal } from '@/features/participants/presence/components/ConfirmPresenceModal';
 import AccessTimeRoundedIcon from '@mui/icons-material/AccessTimeRounded';
 import QrCode2RoundedIcon from '@mui/icons-material/QrCode2Rounded';
 import {
@@ -72,6 +73,7 @@ export function ListParticipantsView() {
   const [sortDirection, setSortDirection] = useState<SortDirection>('asc');
   const [page, setPage] = useState(1);
   const [selectedParticipant, setSelectedParticipant] = useState<Participant | null>(null);
+  const [participantToConfirm, setParticipantToConfirm] = useState<Participant | null>(null);
 
   const [toast, setToast] = useState<{ open: boolean; message: string; severity: ToastSeverity }>({
     open: false,
@@ -165,6 +167,35 @@ export function ListParticipantsView() {
     },
   });
 
+  const confirmPresenceMutation = useMutation({
+    mutationFn: () =>
+      presenceService.confirmPresence({
+        participantId: participantToConfirm!.id,
+        eventId: context!.eventId,
+        activityId: context!.activityId,
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: ['activity-participants', numericEventId, numericActivityId],
+      });
+      setToast({
+        open: true,
+        message: 'Presença confirmada com sucesso.',
+        severity: ToastSeverity.Success,
+      });
+      closeConfirmModal();
+    },
+    onError: (err) => {
+      const errorMessage = err instanceof Error ? err.message : 'Erro ao confirmar presença';
+      setToast({
+        open: true,
+        message: errorMessage,
+        severity: ToastSeverity.Error,
+      });
+      console.error(errorMessage);
+    },
+  });
+
   const filteredParticipants = useMemo(
     () => sortByName(filterParticipants(participants, search, presenceFilter), sortDirection),
     [participants, search, presenceFilter, sortDirection]
@@ -178,6 +209,8 @@ export function ListParticipantsView() {
   const role = participantType ? TIPO_TO_ROLE[participantType] : 'participant';
   // Organizador é administrador do evento e acumula os poderes de monitor.
   const canEditPresence = role === 'monitor' || role === 'organizer';
+  // Monitor marca presença pelo QR; liberar na mão é só do organizador.
+  const isOrganizer = role === 'organizer';
   const isActivityFinalized = context.activityStatus?.trim().toLowerCase() === 'finalizada';
   const canMutatePresence =
     canEditPresence && context.activityStatus !== undefined && !isActivityFinalized;
@@ -197,6 +230,25 @@ export function ListParticipantsView() {
 
   function closeRemoveModal() {
     setSelectedParticipant(null);
+  }
+
+  function openConfirmModal(participantId: string) {
+    if (!isOrganizer) return;
+
+    const participant = participants.find((item) => item.id === participantId);
+
+    if (!participant || participant.presenceStatus === 'confirmed') return;
+
+    setParticipantToConfirm(participant);
+  }
+
+  function closeConfirmModal() {
+    setParticipantToConfirm(null);
+  }
+
+  function handleConfirmPresence() {
+    if (!participantToConfirm || !context?.eventId || !context?.activityId) return;
+    confirmPresenceMutation.mutate();
   }
 
   function handleRemovePresence() {
@@ -285,7 +337,9 @@ export function ListParticipantsView() {
                 gridColumns={gridColumns}
                 showActions={canEditPresence}
                 canMutate={canMutatePresence}
+                canConfirmManually={isOrganizer}
                 onValidate={goToValidatePresence}
+                onConfirm={openConfirmModal}
                 onRemove={openRemoveModal}
               />
             )}
@@ -299,6 +353,14 @@ export function ListParticipantsView() {
         activityTitle={activityTitle}
         onClose={closeRemoveModal}
         onConfirm={handleRemovePresence}
+      />
+
+      <ConfirmPresenceModal
+        open={!!participantToConfirm}
+        participantName={participantToConfirm?.name ?? null}
+        activityTitle={activityTitle}
+        onClose={closeConfirmModal}
+        onConfirm={handleConfirmPresence}
       />
 
       <Toast
