@@ -185,6 +185,20 @@ class CertificateService {
     return { assinados: 0, assinante: '', certificados: [] };
   }
 
+  // Baixa um .zip com todos os certificados assinados do evento, um PDF por pessoa.
+  // `responseType: blob` é obrigatório: sem ele o axios trata o binário como
+  // texto e o arquivo chega corrompido.
+  async downloadSignedCertificates(eventoId: number): Promise<{ blob: Blob; total: number }> {
+    const response = await api.get(`/event/${eventoId}/certificate/download-all`, {
+      responseType: 'blob',
+    });
+
+    return {
+      blob: response.data as Blob,
+      total: Number(response.headers['x-certificates-count'] ?? 0),
+    };
+  }
+
   // Avisa os participantes, por e-mail, que o certificado do evento saiu. Só manda
   // para certificado assinado: pendente ainda não vale nada para quem recebe.
   async sendCertificateEmails(eventoId: number): Promise<CertificateEmailSendResult> {

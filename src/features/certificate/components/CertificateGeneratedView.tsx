@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { Alert, Box, Typography, alpha } from '@mui/material';
 import DrawOutlinedIcon from '@mui/icons-material/DrawOutlined';
-import SendOutlinedIcon from '@mui/icons-material/SendOutlined';
+import DownloadOutlinedIcon from '@mui/icons-material/DownloadOutlined';
 import ArticleOutlinedIcon from '@mui/icons-material/ArticleOutlined';
 import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded';
 import { ListPageHeader } from '@/components/data-list';
@@ -88,8 +88,11 @@ export function CertificatesGeneratedView({ eventoId }: CertificatesGeneratedVie
 
   const [isSignModalOpen, setIsSignModalOpen] = useState(false);
   const [isSigning, setIsSigning] = useState(false);
-  const [isSendModalOpen, setIsSendModalOpen] = useState(false);
-  const [isSending, setIsSending] = useState(false);
+  const [isDownloadingAll, setIsDownloadingAll] = useState(false);
+
+  // Envio por e-mail: back pronto (POST .../certificate/send-emails e
+  // certificateService.sendCertificateEmails). O botão saiu da tela a pedido;
+  // é só voltar a ligá-lo quando o fluxo for concluído.
   const [toast, setToast] = useState<{ open: boolean; message: string; severity: ToastSeverity }>({
     open: false,
     message: '',
@@ -140,34 +143,35 @@ export function CertificatesGeneratedView({ eventoId }: CertificatesGeneratedVie
     }
   };
 
-  const confirmSendEmails = async () => {
-    setIsSending(true);
+  const handleDownloadAll = async () => {
+    setIsDownloadingAll(true);
     try {
-      const result = await certificateService.sendCertificateEmails(eventoId);
-      const partes = [`${result.enviados} e-mail(s) enviado(s)`];
+      const { blob, total } = await certificateService.downloadSignedCertificates(eventoId);
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
 
-      if (result.falhas.length > 0) {
-        // Mostra o motivo da 1ª falha: a contagem sozinha não dizia o que houve.
-        partes.push(`${result.falhas.length} falharam — ${result.falhas[0].motivo}`);
-      }
-      if (result.ignoradosSemAssinatura > 0) {
-        partes.push(`${result.ignoradosSemAssinatura} ainda sem assinatura`);
-      }
+      link.href = url;
+      link.download = `Certificados - ${event?.nome ?? eventoId}.zip`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+
+      // Revogar na mesma tarefa cancelaria o download em alguns navegadores.
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
 
       setToast({
         open: true,
-        message: `${partes.join(' · ')}.`,
-        severity: result.falhas.length > 0 ? ToastSeverity.Info : ToastSeverity.Success,
+        message: `${total} certificado(s) no .zip baixado.`,
+        severity: ToastSeverity.Success,
       });
-      setIsSendModalOpen(false);
     } catch (error) {
       setToast({
         open: true,
-        message: extractApiErrorMessage(error, 'Não foi possível enviar os certificados.'),
+        message: extractApiErrorMessage(error, 'Não foi possível baixar os certificados.'),
         severity: ToastSeverity.Error,
       });
     } finally {
-      setIsSending(false);
+      setIsDownloadingAll(false);
     }
   };
 
@@ -196,11 +200,11 @@ export function CertificatesGeneratedView({ eventoId }: CertificatesGeneratedVie
           disabled: isSigning || isLoading || totalCertificatesForEvent === 0,
         }}
         secondaryAction={{
-          label: isSending ? 'Enviando...' : 'Enviar por e-mail',
-          icon: <SendOutlinedIcon />,
-          onClick: () => setIsSendModalOpen(true),
-          // Só faz sentido enviar depois de assinar: é o que o participante recebe.
-          disabled: isSending || isLoading || statusTotals.assinado === 0,
+          label: isDownloadingAll ? 'Preparando...' : 'Baixar certificados gerados',
+          icon: <DownloadOutlinedIcon />,
+          onClick: handleDownloadAll,
+          // Só o que está assinado entra no arquivo.
+          disabled: isDownloadingAll || isLoading || statusTotals.assinado === 0,
         }}
       />
 
@@ -316,18 +320,6 @@ export function CertificatesGeneratedView({ eventoId }: CertificatesGeneratedVie
         cancelText="Cancelar"
         onConfirm={confirmSignBatch}
         isLoading={isSigning}
-        type="default"
-      />
-
-      <ConfirmModal
-        open={isSendModalOpen}
-        onClose={() => setIsSendModalOpen(false)}
-        message="Deseja enviar os certificados por e-mail aos participantes?"
-        emphasisEndText="Cada participante recebe um aviso com o link do próprio certificado. Só os certificados já assinados são enviados."
-        confirmText="Enviar"
-        cancelText="Cancelar"
-        onConfirm={confirmSendEmails}
-        isLoading={isSending}
         type="default"
       />
 
