@@ -63,6 +63,15 @@ export interface CertificateBatchSignResult {
   certificados: SignedCertificateSummary[];
 }
 
+// Resultado do envio dos certificados por e-mail (rota POST
+// /event/:id/certificate/send-emails).
+export interface CertificateEmailSendResult {
+  enviados: number;
+  falhas: { destinatario: string; motivo: string }[];
+  ignoradosSemAssinatura: number;
+  ignoradosConvidados: number;
+}
+
 // Resultado da verificação pública de autenticidade de um certificado
 // (rota GET /certificate/verify/:codigo). Só retorna quando o certificado é válido.
 export interface CertificateVerification {

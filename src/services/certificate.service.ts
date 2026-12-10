@@ -3,6 +3,7 @@ import { AxiosError } from 'axios';
 import { api } from './api';
 import type {
   CertificateBatchSignResult,
+  CertificateEmailSendResult,
   CertificateGroupStat,
   CertificateManagementItem,
   CertificatePageResponse,
@@ -182,6 +183,23 @@ class CertificateService {
     }
     // Assinatura concluída no backend, mas sem corpo reconhecível: não quebra a UI.
     return { assinados: 0, assinante: '', certificados: [] };
+  }
+
+  // Avisa os participantes, por e-mail, que o certificado do evento saiu. Só manda
+  // para certificado assinado: pendente ainda não vale nada para quem recebe.
+  async sendCertificateEmails(eventoId: number): Promise<CertificateEmailSendResult> {
+    const { data } = await api.post(`/event/${eventoId}/certificate/send-emails`);
+    const payload = unwrapData(data);
+    const record = (payload ?? {}) as Record<string, unknown>;
+
+    return {
+      enviados: Number(record.enviados ?? 0),
+      falhas: Array.isArray(record.falhas)
+        ? (record.falhas as CertificateEmailSendResult['falhas'])
+        : [],
+      ignoradosSemAssinatura: Number(record.ignoradosSemAssinatura ?? 0),
+      ignoradosConvidados: Number(record.ignoradosConvidados ?? 0),
+    };
   }
 
   // Emite os certificados de participante/monitor/organizador do evento (evento precisa

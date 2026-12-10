@@ -3,14 +3,47 @@ import { Box, ButtonBase, Typography, alpha } from '@mui/material';
 import { CERTIFICATE_STATUS_META } from '@/mocks/certificate-management';
 import { colorTokens } from '@/lib/colors';
 
+interface AcaoDoCartao {
+  label: string;
+  icon: ReactNode;
+  onClick: () => void;
+  disabled?: boolean;
+}
+
 interface CertificateSummaryCardProps {
   groupLabel: string;
   totalIssued: number;
   statusTotals: { pendente: number; assinado: number };
-  action: { label: string; icon: ReactNode; onClick: () => void; disabled?: boolean };
+  action: AcaoDoCartao;
+  /** Ação de apoio, desenhada em contorno ao lado da principal. */
+  secondaryAction?: AcaoDoCartao;
 }
 
-export function CertificateSummaryCard({ groupLabel, totalIssued, statusTotals, action }: CertificateSummaryCardProps) {
+/** Forma compartilhada pelos dois botões do cartão. */
+const botaoBaseSx = {
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  gap: 1,
+  width: { xs: '100%', sm: 'auto' },
+  px: { xs: 1.75, sm: 2.5 },
+  py: 1.35,
+  borderRadius: '999px',
+  fontSize: { xs: 13, sm: 13.5 },
+  fontWeight: 800,
+  lineHeight: 1.25,
+  textAlign: 'center',
+  // Em telas de 320px o rótulo inteiro não cabe numa linha só.
+  whiteSpace: { xs: 'normal', sm: 'nowrap' },
+} as const;
+
+export function CertificateSummaryCard({
+  groupLabel,
+  totalIssued,
+  statusTotals,
+  action,
+  secondaryAction,
+}: CertificateSummaryCardProps) {
   const badges = [
     { key: 'Pendentes', value: statusTotals.pendente, ...CERTIFICATE_STATUS_META.Pendente },
     { key: 'Assinados', value: statusTotals.assinado, ...CERTIFICATE_STATUS_META.Assinado },
@@ -83,24 +116,47 @@ export function CertificateSummaryCard({ groupLabel, totalIssued, statusTotals, 
         ))}
         </Box>
       </Box>
-      <ButtonBase
-        onClick={action.onClick}
-        disabled={action.disabled}
+      <Box
         sx={{
-          position: 'relative', zIndex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1,
-          width: { xs: '100%', sm: 'auto' }, px: { xs: 1.75, sm: 2.5 }, py: 1.35, borderRadius: '999px',
-          bgcolor: colorTokens.neutral.white, color: colorTokens.navigation.deep,
-          fontSize: { xs: 13, sm: 13.5 }, fontWeight: 800, lineHeight: 1.25, textAlign: 'center',
-          // Em telas de 320px o rótulo inteiro não cabe numa linha só.
-          whiteSpace: { xs: 'normal', sm: 'nowrap' },
-          boxShadow: `0 8px 20px ${alpha(colorTokens.shadow.ink, 0.18)}`,
-          '& svg': { fontSize: 18, color: colorTokens.brand.secondary, flexShrink: 0 },
-          '&:hover': { bgcolor: colorTokens.surface.mintSubtle, transform: 'translateY(-1px)' },
-          '&.Mui-disabled': { opacity: 0.55 },
+          position: 'relative',
+          zIndex: 1,
+          display: 'flex',
+          flexDirection: { xs: 'column', sm: 'row' },
+          alignItems: 'stretch',
+          gap: 1,
+          width: { xs: '100%', sm: 'auto' },
         }}
       >
-        {action.icon}{action.label}
-      </ButtonBase>
+        <ButtonBase
+          onClick={action.onClick}
+          disabled={action.disabled}
+          sx={{ ...botaoBaseSx, bgcolor: colorTokens.neutral.white, color: colorTokens.navigation.deep,
+            boxShadow: `0 8px 20px ${alpha(colorTokens.shadow.ink, 0.18)}`,
+            '& svg': { fontSize: 18, color: colorTokens.brand.secondary, flexShrink: 0 },
+            '&:hover': { bgcolor: colorTokens.surface.mintSubtle, transform: 'translateY(-1px)' },
+            '&.Mui-disabled': { opacity: 0.55 },
+          }}
+        >
+          {action.icon}{action.label}
+        </ButtonBase>
+
+        {secondaryAction && (
+          <ButtonBase
+            onClick={secondaryAction.onClick}
+            disabled={secondaryAction.disabled}
+            sx={{ ...botaoBaseSx,
+              bgcolor: alpha(colorTokens.neutral.white, 0.12),
+              color: colorTokens.neutral.white,
+              border: `1px solid ${alpha(colorTokens.neutral.white, 0.4)}`,
+              '& svg': { fontSize: 18, color: colorTokens.brand.primary, flexShrink: 0 },
+              '&:hover': { bgcolor: alpha(colorTokens.neutral.white, 0.2), transform: 'translateY(-1px)' },
+              '&.Mui-disabled': { opacity: 0.45 },
+            }}
+          >
+            {secondaryAction.icon}{secondaryAction.label}
+          </ButtonBase>
+        )}
+      </Box>
     </Box>
   );
 }
