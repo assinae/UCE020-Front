@@ -26,6 +26,9 @@ export interface CertificateManagementItem {
   template?: string | null;
   assinadoEm?: string | null;
   assinadoPor?: string | null;
+  /** Segunda assinatura, quando outro organizador também assinou. */
+  assinadoEm2?: string | null;
+  assinadoPor2?: string | null;
   hash?: string | null;
 }
 
@@ -70,6 +73,8 @@ export interface CertificateVerification {
   assinadoEm: string | null;
   assinadoPor: string;
   assinadoPorEmail?: string | null;
+  assinadoEm2?: string | null;
+  assinadoPor2?: string | null;
   hash: string;
 }
 

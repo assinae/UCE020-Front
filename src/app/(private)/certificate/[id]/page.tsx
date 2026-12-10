@@ -351,8 +351,19 @@ export default function CertificateViewPage({ params }: { params: Promise<{ id: 
                   title={cert.assinadoPor}
                   subtitle={
                     cert.assinadoEm
-                      ? `Assinado digitalmente em ${formatBahiaDate(cert.assinadoEm)}`
+                      ? `${cert.assinadoPor2 ? '1ª assinatura' : 'Assinado digitalmente'} em ${formatBahiaDate(cert.assinadoEm)}`
                       : 'Assinado digitalmente'
+                  }
+                />
+              )}
+              {isSigned && cert.assinadoPor2 && (
+                <EventInfoRow
+                  icon={<DrawRoundedIcon sx={{ fontSize: 21 }} />}
+                  title={cert.assinadoPor2}
+                  subtitle={
+                    cert.assinadoEm2
+                      ? `2ª assinatura em ${formatBahiaDate(cert.assinadoEm2)}`
+                      : '2ª assinatura'
                   }
                 />
               )}

@@ -269,8 +269,8 @@ export function CertificatesGeneratedView({ eventoId }: CertificatesGeneratedVie
       <ConfirmModal
         open={isSignModalOpen}
         onClose={() => setIsSignModalOpen(false)}
-        message="Deseja assinar em lote todos os certificados pendentes deste evento?"
-        emphasisEndText="Os certificados já assinados não serão afetados."
+        message="Deseja assinar em lote os certificados deste evento?"
+        emphasisEndText="Cada certificado aceita até duas assinaturas, de organizadores diferentes. Os que você já assinou e os que já têm as duas não serão alterados."
         confirmText="Assinar"
         cancelText="Cancelar"
         onConfirm={confirmSignBatch}

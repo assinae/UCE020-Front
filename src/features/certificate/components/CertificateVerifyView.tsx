@@ -286,8 +286,15 @@ export function CertificateVerifyView({ codigo }: CertificateVerifyViewProps) {
               {assinadoEm && (
                 <DetailRow
                   icon={<DrawOutlinedIcon sx={{ fontSize: 20 }} />}
-                  label="Assinado digitalmente"
+                  label={cert.assinadoPor2?.trim() ? '1ª assinatura' : 'Assinado digitalmente'}
                   value={`${assinadoEm} · por ${cert.assinadoPor.trim()}`}
+                />
+              )}
+              {cert.assinadoPor2?.trim() && (
+                <DetailRow
+                  icon={<DrawOutlinedIcon sx={{ fontSize: 20 }} />}
+                  label="2ª assinatura"
+                  value={`${formatDateTime(cert.assinadoEm2) ?? '—'} · por ${cert.assinadoPor2.trim()}`}
                 />
               )}
               {cert.assinadoPorEmail?.trim() && (

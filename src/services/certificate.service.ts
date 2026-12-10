@@ -78,6 +78,9 @@ function normalizeCertificateItem(item: Partial<CertificateManagementItem>): Cer
     assinadoPor: String(
       raw.assinadoPor ?? raw.signedBy ?? signature?.assinadoPor ?? signature?.signedBy ?? '',
     ),
+    // Ausente quando só houve uma assinatura — por isso fica null, e não ''.
+    assinadoEm2: raw.assinadoEm2 ? String(raw.assinadoEm2) : null,
+    assinadoPor2: raw.assinadoPor2 ? String(raw.assinadoPor2) : null,
   } as CertificateManagementItem;
 }
 
