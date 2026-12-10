@@ -85,7 +85,7 @@ export function CertificateManagementCard({
 
         <CardContent sx={{ p: '0 !important', flex: 1, minWidth: 0 }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, flexWrap: 'wrap' }}>
-            <Typography sx={{ fontSize: 15, fontWeight: 800, color: colorTokens.text.heading, lineHeight: 1.25, letterSpacing: '-0.01em' }}>
+            <Typography sx={{ fontSize: { xs: 14.5, sm: 15 }, fontWeight: 800, color: colorTokens.text.heading, lineHeight: 1.25, letterSpacing: '-0.01em', minWidth: 0, overflowWrap: 'anywhere' }}>
               {certificate.participantName}
             </Typography>
             <CertificateBadge label={certificate.role} bgcolor={roleStyle.bg} color={roleStyle.color} />
@@ -116,7 +116,7 @@ export function CertificateManagementCard({
                 {certificate.participantEmail}
               </Typography>
             </Box>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5, minWidth: 0 }}>
               <AccessTimeOutlinedIcon sx={{ fontSize: 13, color: colorTokens.text.icon, flexShrink: 0 }} />
               <Typography noWrap sx={{ fontSize: 11, color: colorTokens.text.muted }}>
                 {certificate.hours ? `${certificate.hours}h  •  ` : ''}

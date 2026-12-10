@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { Alert, Box, Typography, alpha } from '@mui/material';
 import DrawOutlinedIcon from '@mui/icons-material/DrawOutlined';
+import SendOutlinedIcon from '@mui/icons-material/SendOutlined';
 import ArticleOutlinedIcon from '@mui/icons-material/ArticleOutlined';
 import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded';
 import { ListPageHeader } from '@/components/data-list';
@@ -87,6 +88,8 @@ export function CertificatesGeneratedView({ eventoId }: CertificatesGeneratedVie
 
   const [isSignModalOpen, setIsSignModalOpen] = useState(false);
   const [isSigning, setIsSigning] = useState(false);
+  const [isSendModalOpen, setIsSendModalOpen] = useState(false);
+  const [isSending, setIsSending] = useState(false);
   const [toast, setToast] = useState<{ open: boolean; message: string; severity: ToastSeverity }>({
     open: false,
     message: '',
@@ -137,6 +140,34 @@ export function CertificatesGeneratedView({ eventoId }: CertificatesGeneratedVie
     }
   };
 
+  const confirmSendEmails = async () => {
+    setIsSending(true);
+    try {
+      const result = await certificateService.sendCertificateEmails(eventoId);
+      const partes = [`${result.enviados} e-mail(s) enviado(s)`];
+
+      if (result.falhas.length > 0) partes.push(`${result.falhas.length} falharam`);
+      if (result.ignoradosSemAssinatura > 0) {
+        partes.push(`${result.ignoradosSemAssinatura} ainda sem assinatura`);
+      }
+
+      setToast({
+        open: true,
+        message: `${partes.join(' · ')}.`,
+        severity: result.falhas.length > 0 ? ToastSeverity.Info : ToastSeverity.Success,
+      });
+      setIsSendModalOpen(false);
+    } catch (error) {
+      setToast({
+        open: true,
+        message: extractApiErrorMessage(error, 'Não foi possível enviar os certificados.'),
+        severity: ToastSeverity.Error,
+      });
+    } finally {
+      setIsSending(false);
+    }
+  };
+
   return (
     <Box sx={{ minHeight: '100dvh', bgcolor: colorTokens.surface.app }}>
       <Box sx={{
@@ -160,6 +191,13 @@ export function CertificatesGeneratedView({ eventoId }: CertificatesGeneratedVie
           icon: <DrawOutlinedIcon />,
           onClick: () => setIsSignModalOpen(true),
           disabled: isSigning || isLoading || totalCertificatesForEvent === 0,
+        }}
+        secondaryAction={{
+          label: isSending ? 'Enviando...' : 'Enviar por e-mail',
+          icon: <SendOutlinedIcon />,
+          onClick: () => setIsSendModalOpen(true),
+          // Só faz sentido enviar depois de assinar: é o que o participante recebe.
+          disabled: isSending || isLoading || statusTotals.assinado === 0,
         }}
       />
 
@@ -269,12 +307,24 @@ export function CertificatesGeneratedView({ eventoId }: CertificatesGeneratedVie
       <ConfirmModal
         open={isSignModalOpen}
         onClose={() => setIsSignModalOpen(false)}
-        message="Deseja assinar em lote todos os certificados pendentes deste evento?"
-        emphasisEndText="Os certificados já assinados não serão afetados."
+        message="Deseja assinar em lote os certificados deste evento?"
+        emphasisEndText="Cada certificado aceita até duas assinaturas, de organizadores diferentes. Os que você já assinou e os que já têm as duas não serão alterados."
         confirmText="Assinar"
         cancelText="Cancelar"
         onConfirm={confirmSignBatch}
         isLoading={isSigning}
+        type="default"
+      />
+
+      <ConfirmModal
+        open={isSendModalOpen}
+        onClose={() => setIsSendModalOpen(false)}
+        message="Deseja enviar os certificados por e-mail aos participantes?"
+        emphasisEndText="Cada participante recebe um aviso com o link do próprio certificado. Só os certificados já assinados são enviados."
+        confirmText="Enviar"
+        cancelText="Cancelar"
+        onConfirm={confirmSendEmails}
+        isLoading={isSending}
         type="default"
       />
 

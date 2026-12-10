@@ -4,6 +4,7 @@ export { QrCodeScanner } from './components/QrCodeScanner';
 export { ParticipantQrCodeModal } from './components/ParticipantQrCodeModal';
 export { PresenceContextMissing } from './components/PresenceContextMissing';
 export { RemovePresenceModal } from './components/RemovePresenceModal';
+export { ConfirmPresenceModal } from './components/ConfirmPresenceModal';
 export { buildListParticipantsPath, buildValidatePresencePath } from './utils/routes';
 export { requirePresenceContext } from './utils/resolvePresenceContext';
 export { validatePresenceScan } from './utils/validatePresenceScan';
