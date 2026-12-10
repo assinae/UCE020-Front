@@ -146,7 +146,10 @@ export function CertificatesGeneratedView({ eventoId }: CertificatesGeneratedVie
       const result = await certificateService.sendCertificateEmails(eventoId);
       const partes = [`${result.enviados} e-mail(s) enviado(s)`];
 
-      if (result.falhas.length > 0) partes.push(`${result.falhas.length} falharam`);
+      if (result.falhas.length > 0) {
+        // Mostra o motivo da 1ª falha: a contagem sozinha não dizia o que houve.
+        partes.push(`${result.falhas.length} falharam — ${result.falhas[0].motivo}`);
+      }
       if (result.ignoradosSemAssinatura > 0) {
         partes.push(`${result.ignoradosSemAssinatura} ainda sem assinatura`);
       }
